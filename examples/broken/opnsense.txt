@@ -1,0 +1,31 @@
+vtnet0: flags=1008843<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST,LOWER_UP> metric 0 mtu 1500
+	description: WAN (wan)
+	ether 02:00:5e:00:00:02
+	inet 198.51.100.20 netmask 0xffffff00 broadcast 198.51.100.255
+	status: active
+vtnet1: flags=1008943<UP,BROADCAST,RUNNING,PROMISC,SIMPLEX,MULTICAST,LOWER_UP> metric 0 mtu 1500
+	description: LAN (lan)
+	ether 02:00:5e:00:00:01
+	inet 192.0.2.1 netmask 0xffffff00 broadcast 192.0.2.255
+	status: active
+vlan01: flags=1008843<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST,LOWER_UP> metric 0 mtu 1500
+	description: MGMT (opt1)
+	ether 02:00:5e:00:00:01
+	inet 10.0.10.1 netmask 0xffffff00 broadcast 10.0.10.255
+	groups: vlan
+	vlan: 10 vlanproto: 802.1q vlanpcp: 0 parent interface: vtnet1
+	status: active
+vlan02: flags=1008843<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST,LOWER_UP> metric 0 mtu 1500
+	description: SERVERS (opt2)
+	ether 02:00:5e:00:00:01
+	inet 10.0.20.1 netmask 0xffffff00 broadcast 10.0.20.255
+	groups: vlan
+	vlan: 20 vlanproto: 802.1q vlanpcp: 0 parent interface: vtnet1
+	status: active
+vlan03: flags=1008843<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST,LOWER_UP> metric 0 mtu 1500
+	description: GUEST (opt3)
+	ether 02:00:5e:00:00:01
+	inet 10.0.30.1 netmask 0xffffff00 broadcast 10.0.30.255
+	groups: vlan
+	vlan: 30 vlanproto: 802.1q vlanpcp: 0 parent interface: vtnet1
+	status: active

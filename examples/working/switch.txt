@@ -1,0 +1,35 @@
+sw1#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi0/1, Gi0/2
+10   MGMT                             active    Fa0/1
+20   SERVERS                          active    Fa0/2, Fa0/3, Fa0/4, Fa0/5
+                                                Fa0/6
+30   GUEST                            active    Fa0/7
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+sw1#show interfaces trunk
+
+Port        Mode             Encapsulation  Status        Native vlan
+Gi0/3       on               802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Gi0/3       1,10,20,30
+
+Port        Vlans allowed and active in management domain
+Gi0/3       1,10,20,30
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Gi0/3       1,10,20,30
+sw1#show mac address-table
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+ All    0100.0ccc.cccc    STATIC      CPU
+   1    0200.5e00.0001    DYNAMIC     Gi0/3
+  20    0200.5e00.00aa    DYNAMIC     Fa0/2
+Total Mac Addresses for this criterion: 3
+sw1#

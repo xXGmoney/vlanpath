@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vlanpath"
+version = "0.1.0"
+description = "Find where a VLAN breaks between a Cisco switch, Proxmox and OPNsense"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+
+[project.scripts]
+vlanpath = "vlanpath.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
