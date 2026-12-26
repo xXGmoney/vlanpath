@@ -53,6 +53,10 @@ MAC table. Use `--uplink Gi0/3` to set it yourself.
 These files describe your network, so don't publish them. The `captures/`
 folder in this repo is ignored by git for that reason.
 
+Capture all four at about the same time. vlanpath shows how old each file is and
+warns if they were saved more than an hour apart. It goes by the file's saved
+time, so copying a file can make it look newer.
+
 Exit codes: `0` every VLAN gets through, `1` at least one breaks, `2` something
 could not be checked. A missing file is never counted as a pass.
 

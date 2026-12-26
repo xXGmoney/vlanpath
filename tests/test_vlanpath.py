@@ -1,5 +1,6 @@
 import contextlib
 import io
+import os
 import shutil
 import tempfile
 import unittest
@@ -151,9 +152,20 @@ class OpnsenseTests(Case):
         )
         self.assert_breaks_at("OPNsense")
 
-    def test_no_address_is_a_warning(self):
+    def test_no_address_is_a_break(self):
+        # Seen on a real network: the VLAN existed, but its interface was not enabled.
         self.edit("opnsense.txt", "\tinet 10.0.20.1 netmask 0xffffff00 broadcast 10.0.20.255\n", "")
-        self.assertEqual(verdict(self.check()), Status.WARN)
+        self.assert_breaks_at("OPNsense")
+
+    def test_link_local_address_is_not_a_gateway(self):
+        ipv4 = "\tinet 10.0.20.1 netmask 0xffffff00 broadcast 10.0.20.255\n"
+        self.edit("opnsense.txt", ipv4, "\tinet6 fe80::1%vlan02 prefixlen 64\n")
+        self.assert_breaks_at("OPNsense")
+
+    def test_ipv6_only_network_works(self):
+        ipv4 = "\tinet 10.0.20.1 netmask 0xffffff00 broadcast 10.0.20.255\n"
+        self.edit("opnsense.txt", ipv4, "\tinet6 2001:db8:20::1 prefixlen 64\n")
+        self.assert_works()
 
 
 class ParserTests(unittest.TestCase):
@@ -219,6 +231,15 @@ class CliTests(Case):
         self.edit("switch.txt", "0200.5e00.0001", "0200.5e00.0009")
         self.assertEqual(self.run_cli()[0], 2)
         self.assertEqual(self.run_cli("--uplink", "Gi0/3")[0], 0)
+
+    def test_warns_when_captures_were_taken_apart(self):
+        for file in self.folder.iterdir():
+            os.utime(file, (1_000_000, 1_000_000))
+        self.assertNotIn("warning", self.run_cli()[2])
+        os.utime(self.folder / "switch.txt", (1_000_000 - 7200, 1_000_000 - 7200))
+        code, _, err = self.run_cli()
+        self.assertEqual(code, 0)
+        self.assertIn("2h apart", err)
 
     def test_unusable_input(self):
         (self.folder / "switch.txt").write_text("nothing useful\n")

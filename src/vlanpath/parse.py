@@ -247,6 +247,8 @@ def parse_ifconfig(text: str) -> dict[str, FirewallInterface]:
             current.mac = normalize_mac(match[1])
         elif match := re.match(r"\s+inet (\d+(?:\.\d+){3})", line):
             current.addresses.append(match[1])
+        elif match := re.match(r"\s+inet6 (?!fe80:)([0-9a-f:]+)", line):
+            current.addresses.append(match[1])
         elif match := re.match(r"\s+vlan: (\d+) .*parent interface: (\S+)", line):
             current.vlan = int(match[1])
             current.parent = match[2]

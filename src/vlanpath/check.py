@@ -239,5 +239,10 @@ def _firewall(interfaces: dict[str, FirewallInterface] | None, nic: VmNic, vid: 
         down = target if parent.up else parent
         return Hop(where, Status.FAIL, f"{down.name} is down", "enable the interface")
     if not target.addresses:
-        return Hop(where, Status.WARN, f"{target.name} has no IPv4 address, so it cannot be a gateway")
+        return Hop(
+            where,
+            Status.FAIL,
+            f"{target.name} has no IP address, so devices cannot use it as a gateway",
+            "check that the interface is assigned, enabled and has a static address",
+        )
     return Hop(where, Status.OK, f"{target.name} is up at {target.addresses[0]}")

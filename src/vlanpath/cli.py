@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+import time
 from pathlib import Path
 
 from vlanpath.check import Hop, Network, Status, check_vlan, verdict
@@ -14,6 +15,9 @@ from vlanpath.parse import (
     parse_vlan_list,
     parse_vm_nics,
 )
+
+CAPTURE_FILES = ("switch.txt", "interfaces.txt", "vm.txt", "opnsense.txt")
+MAX_GAP = 3600  # seconds between captures before they may describe different setups
 
 EXIT_CODES = {Status.OK: 0, Status.WARN: 0, Status.FAIL: 1, Status.UNKNOWN: 2}
 
@@ -40,6 +44,23 @@ def load(folder: Path, uplink: str | None) -> Network:
         firewall=None if firewall is None else parse_ifconfig(firewall),
         uplink=uplink,
     )
+
+
+def age(seconds: float) -> str:
+    minutes = max(0, int(seconds // 60))
+    if minutes < 60:
+        return f"{minutes}m"
+    return f"{minutes // 60}h" if minutes < 48 * 60 else f"{minutes // 1440}d"
+
+
+def capture_notes(folder: Path, now: float) -> list[str]:
+    """Say how old each capture is, and warn when they were not taken together."""
+    saved = {name: (folder / name).stat().st_mtime for name in CAPTURE_FILES if (folder / name).is_file()}
+    notes = ["Capture age: " + ", ".join(f"{name} {age(now - when)}" for name, when in saved.items())]
+    gap = max(saved.values()) - min(saved.values())
+    if gap > MAX_GAP:
+        notes.append(f"warning: these were saved {age(gap)} apart, so they may not match. Capture them again.")
+    return notes
 
 
 def find_vlans(net: Network) -> set[int]:
@@ -97,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     outcomes = [verdict(hops) for hops in results.values()]
     passed = sum(EXIT_CODES[outcome] == 0 for outcome in outcomes)
     print(f"\n{passed} of {len(outcomes)} VLANs reach OPNsense")
+    print("\n".join(capture_notes(args.folder, time.time())), file=sys.stderr)
     # A definite break matters more than something that could not be checked.
     return 1 if Status.FAIL in outcomes else max(EXIT_CODES[outcome] for outcome in outcomes)
 
