@@ -1,5 +1,7 @@
 # vlanpath
 
+[![Tests](https://github.com/xXGmoney/vlanpath/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/xXGmoney/vlanpath/actions/workflows/tests.yml?query=branch%3Amain)
+
 Find where a VLAN breaks between a Cisco switch, Proxmox and OPNsense.
 
 A VLAN has to be set up the same way in several places: the switch, its trunk
