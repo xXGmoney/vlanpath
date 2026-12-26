@@ -82,11 +82,13 @@ def _clean(text: str) -> str:
     lines = []
     for line in text.split("\n"):
         out: list[str] = []
+        cursor = 0
         for char in line:
-            if char != "\b":
-                out.append(char)
-            elif out:
-                out.pop()
+            if char == "\b":  # moves the cursor left; it does not delete
+                cursor = max(0, cursor - 1)
+            else:
+                out[cursor : cursor + 1] = [char]
+                cursor += 1
         lines.append("".join(out))
     return "\n".join(lines)
 

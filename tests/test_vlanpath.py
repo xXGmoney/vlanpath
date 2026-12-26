@@ -178,6 +178,13 @@ class ParserTests(unittest.TestCase):
         switch = parse_switch("sw1#\ashow vlanx\b \b brief\r\n20   A    active    Fa0/1\r\nsw1#")
         self.assertEqual(switch.vlans[20].access_ports, ["Fa0/1"])
 
+    def test_recalled_and_corrected_command(self):
+        # Real IOS output after pressing Up and changing "man" to "mac".
+        line = "sw1#show man address-table" + "\b" * 17 + "man\b address-table " + "\b" * 15
+        line += "c address-table" + "\b" * 14
+        switch = parse_switch(line + "\r\n  50    0200.5e00.0001    DYNAMIC     Gi0/4\r\nsw1#")
+        self.assertEqual(switch.macs, {"02:00:5e:00:00:01": "Gi0/4"})
+
     def test_wrapped_trunk_list(self):
         text = (
             "sw1#show interfaces trunk\n"
