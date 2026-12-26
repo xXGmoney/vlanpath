@@ -27,6 +27,24 @@ passwords. You can save those files by hand, or use the optional
 `vlanpath capture` command, which collects them over SSH. Neither one changes
 settings on your devices.
 
+## Why I built this
+
+I first set up VLANs at home as a test, to get to know networking better. They
+sat unused because I had no real reason for them, until I started setting up a
+guest Wi-Fi network.
+
+The hardest part was getting the settings and rules on every device to match,
+and then figuring out how to test them. When I ran vlanpath on my own network,
+none of my five VLANs got through. Proxmox was fine, but the switch port facing
+it was not a trunk, and OPNsense had no VLAN interfaces. I fixed the guest VLAN
+first, and vlanpath confirmed that it reached OPNsense.
+
+Along the way I learned how to set up and manage a switch, write proper firewall
+rules, and use custom scripts to help build my network.
+
+I built vlanpath with AI coding agents in T3 Code and tested it on my own
+network.
+
 ## Try it
 
 Needs Python 3.11 or newer. There are no other dependencies.
