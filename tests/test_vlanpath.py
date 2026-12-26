@@ -209,6 +209,12 @@ class CliTests(Case):
                 self.assertEqual(self.run_cli()[0], 2)
                 (self.folder / name).write_text(saved)
 
+    def test_missing_vm_file_does_not_blame_the_mac_table(self):
+        (self.folder / "vm.txt").unlink()
+        output = self.run_cli()[1]
+        self.assertIn("vm.txt is missing", output)
+        self.assertNotIn("MAC table", output)
+
     def test_firewall_missing_from_mac_table(self):
         self.edit("switch.txt", "0200.5e00.0001", "0200.5e00.0009")
         self.assertEqual(self.run_cli()[0], 2)

@@ -43,8 +43,12 @@ def verdict(hops: list[Hop]) -> Status:
 def check_vlan(net: Network, vid: int) -> list[Hop]:
     hops = [_switch_vlan(net.switch, vid)]
     if net.nics is None:
-        hops.append(_uplink(net.switch, net.uplink, vid)[0])
-        hops.append(Hop("Proxmox VM", Status.UNKNOWN, "vm.txt is missing"))
+        if net.uplink:
+            hops.append(_uplink(net.switch, net.uplink, vid)[0])
+        detail = "vm.txt is missing"
+        if not net.uplink:
+            detail += ", so the switch port facing Proxmox is unknown too"
+        hops.append(Hop("Proxmox VM", Status.UNKNOWN, detail))
         return hops
     if not net.nics:
         hops.append(Hop("Proxmox VM", Status.UNKNOWN, "vm.txt has no net lines"))
