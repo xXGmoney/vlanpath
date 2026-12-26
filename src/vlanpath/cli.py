@@ -5,6 +5,7 @@ import sys
 import time
 from pathlib import Path
 
+from vlanpath import capture
 from vlanpath.check import Hop, Network, Status, check_vlan, verdict
 from vlanpath.parse import (
     BUILT_IN_VLANS,
@@ -88,12 +89,24 @@ def report(vid: int, name: str, hops: list[Hop]) -> str:
     return "\n".join(lines)
 
 
+def wants_capture(argv: list[str]) -> bool:
+    """Tell 'vlanpath capture ...' from checking a folder that is called capture."""
+    if argv[:1] != ["capture"]:
+        return False
+    used = {word.partition("=")[0] for word in argv[1:]}
+    return bool(used & (capture.OPTIONS | {"-h", "--help"})) or not Path("capture").exists()
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if wants_capture(argv):
+        return capture.main(argv[1:])
     parser = argparse.ArgumentParser(
         prog="vlanpath",
         description="Find where a VLAN breaks between a Cisco switch, Proxmox and OPNsense. "
         "Reads saved text files and never connects to anything.",
-        epilog="Exit codes: 0 all VLANs get through, 1 at least one breaks, 2 something could not be checked.",
+        epilog="To collect those files over SSH, see: vlanpath capture --help. "
+        "Exit codes: 0 all VLANs get through, 1 at least one breaks, 2 something could not be checked.",
     )
     parser.add_argument("folder", type=Path, help="folder with switch.txt, interfaces.txt, vm.txt and opnsense.txt")
     parser.add_argument("--vlan", metavar="LIST", help="only check these VLANs, for example 20 or 10,20-40")
