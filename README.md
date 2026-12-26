@@ -22,8 +22,10 @@ VLAN 20 SERVERS: breaks at Proxmox VM net1
 0 of 1 VLANs reach OPNsense
 ```
 
-It reads saved text files. It never connects to your devices or changes them,
-and it needs no passwords.
+The check reads saved text files. It never connects to anything and needs no
+passwords. You can save those files by hand, or use the optional
+`vlanpath capture` command, which collects them over SSH. Neither one changes
+settings on your devices.
 
 ## Try it
 
@@ -39,7 +41,39 @@ Or run `pipx install .` to get a `vlanpath` command.
 
 ## Use it on your network
 
-Put four files in one folder:
+The check needs four files in one folder. Collect them with one command, or by
+hand.
+
+### Collect the files with one command
+
+This needs the `ssh` program, on Linux or macOS. Replace the addresses and the
+VM ID with your own:
+
+```bash
+vlanpath capture captures \
+  --opnsense root@192.0.2.1 \
+  --proxmox root@192.0.2.10 --vm 101 \
+  --switch admin@192.0.2.2
+```
+
+If you did not install vlanpath, start with
+`PYTHONPATH=src python3 -m vlanpath` instead of `vlanpath`.
+
+- **It only looks.** It runs a fixed list of commands that show settings. They
+  are all at the top of [`capture.py`](src/vlanpath/capture.py).
+- **It never sees your passwords.** `ssh` asks for them itself, normally once
+  per device. vlanpath tells you which device is next.
+- **First connection:** `ssh` asks whether you trust the device. Check the
+  fingerprint before you say yes.
+- **If a device fails,** it is named, its earlier files are kept, and the exit
+  code is `1`. Run the command again with only that device to retry it.
+- **Old switches:** if `ssh` says `no matching key exchange method` (or host key
+  type, or cipher), add `--legacy-switch`. It allows old, weak encryption for
+  the switch connection only, so use it only on a network you trust.
+
+Only you can read the saved files.
+
+### Or collect them by hand
 
 | File | Contents |
 |---|---|
@@ -48,7 +82,9 @@ Put four files in one folder:
 | `vm.txt` | `qm config <OPNsense VM ID> \| grep ^net` from Proxmox |
 | `opnsense.txt` | `ifconfig` from the OPNsense shell |
 
-Then run `vlanpath FOLDER`. You don't need to say which switch port goes to
+### Run the check
+
+Run `vlanpath FOLDER`. You don't need to say which switch port goes to
 Proxmox: it finds the port by looking up OPNsense's MAC address in the switch's
 MAC table. Use `--uplink Gi0/3` to set it yourself.
 
@@ -59,7 +95,7 @@ Capture all four at about the same time. vlanpath shows how old each file is and
 warns if they were saved more than an hour apart. It goes by the file's saved
 time, so copying a file can make it look newer.
 
-Exit codes: `0` every VLAN gets through, `1` at least one breaks, `2` something
+Exit codes for the check: `0` every VLAN gets through, `1` at least one breaks, `2` something
 could not be checked. A missing file is never counted as a pass.
 
 ## Limits
